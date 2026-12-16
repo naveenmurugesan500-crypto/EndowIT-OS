@@ -1,0 +1,19 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+
+/** Exchange Supabase PKCE auth/recovery codes and redirect safely within the app origin. */
+export async function GET(request: NextRequest) {
+  const code = request.nextUrl.searchParams.get("code");
+  const nextParam = request.nextUrl.searchParams.get("next") ?? "/dashboard";
+  const safeNext = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/dashboard";
+
+  if (code) {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) {
+      return NextResponse.redirect(new URL(safeNext, request.url));
+    }
+  }
+
+  return NextResponse.redirect(new URL("/login?error=auth_callback_failed", request.url));
+}

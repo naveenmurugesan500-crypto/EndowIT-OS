@@ -1,0 +1,257 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), var(--font-noto-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), var(--font-noto-sans), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-muted: #f1f5f9;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-subtle: #e2e8f0;
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --accent-soft-bg: #eff6ff;
+  --accent-soft-text: #1d4ed8;
+  --density-page-pad: 1.5rem;
+  --density-card-pad: 1.25rem;
+  --density-table-py: 0.65rem;
+}
+
+/* Font Family Switching */
+html[data-font-family="plus_jakarta"] {
+  --font-sans: var(--font-plus-jakarta), var(--font-noto-sans), system-ui, sans-serif;
+}
+html[data-font-family="inter"] {
+  --font-sans: var(--font-inter), var(--font-noto-sans), system-ui, sans-serif;
+}
+html[data-font-family="system"] {
+  --font-sans: system-ui, -apple-system, "Segoe UI", var(--font-noto-sans), sans-serif;
+}
+
+/* Font Scale Switching */
+html[data-font-size="sm"] {
+  font-size: 14px;
+}
+html[data-font-size="md"] {
+  font-size: 15px;
+}
+html[data-font-size="lg"] {
+  font-size: 16px;
+}
+
+/* Layout & Table Density Controls */
+html[data-layout-density="compact"] {
+  --density-page-pad: 0.9rem;
+  --density-card-pad: 0.85rem;
+}
+html[data-layout-density="comfortable"] {
+  --density-page-pad: 1.5rem;
+  --density-card-pad: 1.25rem;
+}
+html[data-layout-density="spacious"] {
+  --density-page-pad: 2rem;
+  --density-card-pad: 1.5rem;
+}
+
+html[data-table-density="compact"] {
+  --density-table-py: 0.375rem;
+}
+html[data-table-density="default"] {
+  --density-table-py: 0.65rem;
+}
+html[data-table-density="comfortable"] {
+  --density-table-py: 0.9rem;
+}
+
+/* Dark Theme Surface & Typography Overrides */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0b1120;
+  --bg-surface: #0f172a;
+  --bg-muted: #1e293b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border-subtle: #1e293b;
+}
+
+html,
+body {
+  height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Dynamic Accent Color Bindings */
+.endowit-accent-bg {
+  background-color: var(--accent-primary) !important;
+  color: #ffffff !important;
+}
+.endowit-accent-bg:hover {
+  background-color: var(--accent-primary-hover) !important;
+}
+.endowit-accent-soft {
+  background-color: var(--accent-soft-bg) !important;
+  color: var(--accent-soft-text) !important;
+}
+
+/* Dark-mode compatibility layer across existing utility classes */
+html[data-theme="dark"] body,
+html[data-theme="dark"] .bg-slate-50 {
+  background-color: var(--bg-canvas) !important;
+  color: var(--text-primary);
+}
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/95 {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary);
+}
+html[data-theme="dark"] .bg-slate-100,
+html[data-theme="dark"] .bg-slate-50\/70 {
+  background-color: var(--bg-muted) !important;
+}
+html[data-theme="dark"] .border-slate-200,
+html[data-theme="dark"] .border-slate-100,
+html[data-theme="dark"] .border-slate-300 {
+  border-color: var(--border-subtle) !important;
+}
+html[data-theme="dark"] .text-slate-900,
+html[data-theme="dark"] .text-slate-800 {
+  color: var(--text-primary) !important;
+}
+html[data-theme="dark"] .text-slate-700,
+html[data-theme="dark"] .text-slate-600 {
+  color: var(--text-secondary) !important;
+}
+html[data-theme="dark"] .text-slate-500,
+html[data-theme="dark"] .text-slate-400 {
+  color: var(--text-muted) !important;
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #020617 !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .hover\:bg-slate-100:hover,
+html[data-theme="dark"] .hover\:bg-slate-50:hover {
+  background-color: #1e293b !important;
+}
+html[data-theme="dark"] .endowit-table thead th {
+  background-color: #1e293b !important;
+  color: #cbd5e1 !important;
+}
+
+/* Global INR numeric alignment and glyph fallback */
+.inr-currency {
+  font-family: var(--font-sans), var(--font-noto-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Density-aware cards and tables */
+.endowit-main-pad {
+  padding: var(--density-page-pad);
+}
+.endowit-card-pad {
+  padding: var(--density-card-pad);
+}
+.endowit-table th,
+.endowit-table td {
+  padding-block: var(--density-table-py);
+}
+
+/* Accessible visually-hidden utility */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Native <dialog> modal scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgb(15 23 42 / 0.45);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Responsive DataTable container query stacked layout */
+.endowit-table-region {
+  overflow: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.endowit-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.endowit-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+@container (width < 600px) {
+  .endowit-table,
+  .endowit-table thead,
+  .endowit-table tbody,
+  .endowit-table tr,
+  .endowit-table th,
+  .endowit-table td {
+    display: block;
+  }
+
+  .endowit-table thead {
+    display: none;
+  }
+
+  .endowit-table tbody tr {
+    margin-block-end: 0.75rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.5rem;
+    background-color: var(--bg-surface);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .endowit-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--border-subtle);
+    padding-block: 0.45rem;
+    padding-inline: 0;
+    text-align: right;
+  }
+
+  .endowit-table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .endowit-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    text-align: left;
+    color: var(--text-muted);
+  }
+}
