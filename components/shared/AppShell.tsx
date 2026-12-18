@@ -39,6 +39,7 @@ import {
   Settings,
   Shield,
   SlidersHorizontal,
+  Sparkles,
   Sun,
   TrendingUp,
   UserCheck,
@@ -280,6 +281,12 @@ const NAV_CATEGORIES: NavCategory[] = [
     items: [
       { label: "Settings Home", href: "/settings", icon: Settings, exact: true },
       { label: "Appearance & Theme", href: "/settings/appearance", icon: Palette },
+      {
+        label: "AI & Hugging Face",
+        href: "/settings/ai",
+        icon: Sparkles,
+        anyPermissions: ["ai.settings.manage", "settings:manage_roles"],
+      },
       {
         label: "General Settings",
         href: "/settings/general",
