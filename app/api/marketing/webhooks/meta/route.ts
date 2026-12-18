@@ -77,9 +77,16 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: "Missing Meta webhook entries" }, { status: 400 });
   }
 
-  const results: Array<{ leadgenId: string; status: string; leadId?: string; error?: string }> = [];
+  const results: Array<{
+    pageId: string;
+    leadgenId: string;
+    status: string;
+    leadId?: string;
+    error?: string;
+  }> = [];
 
   for (const entry of entries) {
+    const entryPageId = typeof entry.id === "string" ? entry.id.trim() : "";
     const changes = Array.isArray(entry.changes)
       ? (entry.changes as Array<Record<string, unknown>>)
       : [];
@@ -88,24 +95,27 @@ export async function POST(request: NextRequest) {
       if (change.field !== "leadgen") continue;
       const val = (change.value as Record<string, unknown> | undefined) ?? {};
       const leadgenId = typeof val.leadgen_id === "string" ? val.leadgen_id.trim() : "";
+      const pageId =
+        (typeof val.page_id === "string" && val.page_id.trim()) || entryPageId;
       if (!leadgenId) continue;
 
       const inlineFieldData = Array.isArray(val.field_data) ? val : null;
       let leadDetails = inlineFieldData ? parseMetaFieldData(leadgenId, val) : undefined;
 
       if (!leadDetails) {
-        const fetched = await fetchMetaLeadDetails(leadgenId, admin);
+        const fetched = await fetchMetaLeadDetails(leadgenId, admin, pageId);
         if (!fetched.ok || !fetched.lead) {
-          results.push({ leadgenId, status: "failed", error: fetched.error });
+          results.push({ pageId, leadgenId, status: "failed", error: fetched.error });
           continue;
         }
         leadDetails = fetched.lead;
       }
 
+      const idempotencyKey = sha256Hex(`meta:leadgen:${leadgenId}`);
       const ingested = await ingestExternalLead({
         provider: "meta",
         sourceSlug: "meta_ads",
-        idempotencyKey: sha256Hex(`meta:leadgen:${leadgenId}`),
+        idempotencyKey,
         externalEventId: leadgenId,
         fullName: leadDetails.fullName,
         phone: leadDetails.phone,
@@ -126,7 +136,24 @@ export async function POST(request: NextRequest) {
         db: admin,
       });
 
+      if (pageId) {
+        await admin
+          .from("marketing_webhook_events")
+          .update({ page_id: pageId })
+          .eq("idempotency_key", idempotencyKey);
+
+        await admin
+          .from("meta_pages")
+          .update({
+            last_webhook_at: new Date().toISOString(),
+            webhook_subscription_status: "subscribed",
+            last_error: ingested.status === "failed" ? (ingested.error ?? null) : null,
+          })
+          .eq("page_id", pageId);
+      }
+
       results.push({
+        pageId,
         leadgenId,
         status: ingested.status,
         leadId: ingested.leadId,

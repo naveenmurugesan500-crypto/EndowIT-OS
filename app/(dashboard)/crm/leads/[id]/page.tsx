@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { LeadDetailView } from "@/components/crm/LeadDetailView";
+import { AiLeadAssistant } from "@/components/crm/AiLeadAssistant";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireAuth } from "@/lib/auth/session";
 import { hasAnyPermission } from "@/lib/permissions/rbac";
@@ -38,16 +39,28 @@ export default async function LeadDetailPage({
   const canEdit = canEditAll || (hasAnyPermission(user, ["crm.leads.edit", "crm:update"]) && ownsLead);
 
   return (
-    <LeadDetailView
-      lead={detail.lead}
-      activities={detail.activities}
-      stageHistory={detail.stageHistory}
-      assignmentHistory={detail.assignmentHistory}
-      followUps={detail.followUps}
-      options={options}
-      canEdit={canEdit}
-      canAssign={hasAnyPermission(user, ["crm.leads.assign", "crm:update_all"])}
-      currentUserId={user.id}
-    />
+    <div className="space-y-6">
+      <LeadDetailView
+        lead={detail.lead}
+        activities={detail.activities}
+        stageHistory={detail.stageHistory}
+        assignmentHistory={detail.assignmentHistory}
+        followUps={detail.followUps}
+        options={options}
+        canEdit={canEdit}
+        canAssign={hasAnyPermission(user, ["crm.leads.assign", "crm:update_all"])}
+        currentUserId={user.id}
+      />
+      {hasAnyPermission(user, ["ai.assistant.use", "ai.settings.manage"]) && (
+        <AiLeadAssistant
+          leadId={detail.lead.id}
+          leadName={detail.lead.full_name}
+          courseName={
+            options.courses.find((c) => c.id === detail.lead.interested_course_id)?.title
+          }
+          stage={detail.lead.stage}
+        />
+      )}
+    </div>
   );
 }

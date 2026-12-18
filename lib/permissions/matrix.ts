@@ -187,6 +187,8 @@ export const PERMISSIONS = [
   "settings.notifications.manage",
   "automation:manage",
   "audit:read",
+  "ai.assistant.use",
+  "ai.settings.manage",
 ] as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[number];
@@ -208,6 +210,7 @@ export const ROLE_PERMISSION_MATRIX: Record<RoleSlug, readonly PermissionCode[]>
     "crm.leads.view",
     "crm.leads.view_all",
     "crm.leads.create",
+    "ai.assistant.use",
     "crm.leads.edit",
     "crm.leads.edit_all",
     "crm.leads.assign",
